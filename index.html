@@ -1,0 +1,2187 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenClaw Mission Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #eef3f6;
+      --bg-deep: #cedbe3;
+      --surface: rgba(255, 255, 255, 0.74);
+      --surface-strong: #ffffff;
+      --ink: #0f1d2a;
+      --muted: #576779;
+      --line: rgba(15, 29, 42, 0.12);
+      --accent: #0ea5a2;
+      --accent-strong: #0f766e;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow: 0 20px 40px rgba(15, 23, 42, 0.12);
+      --radius: 18px;
+    }
+body.theme-dark {
+      --bg: #0a1118;
+      --bg-deep: #162331;
+      --surface: rgba(20, 31, 43, 0.86);
+      --surface-strong: rgba(28, 43, 58, 0.96);
+      --ink: #e8eff7;
+      --muted: #9ab0c3;
+      --line: rgba(148, 163, 184, 0.28);
+      --accent: #2dd4bf;
+      --accent-strong: #5eead4;
+      --warning: #facc15;
+      --danger: #f87171;
+      --success: #4ade80;
+      --shadow: 0 24px 48px rgba(2, 8, 16, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 500px at 10% -10%, rgba(14, 165, 162, 0.24), transparent 55%),
+        radial-gradient(1000px 400px at 100% 0%, rgba(13, 148, 136, 0.2), transparent 50%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg-deep) 100%);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .shell {
+      width: min(1300px, 94vw);
+      margin: 26px auto;
+      display: grid;
+      gap: 16px;
+      padding-bottom: 20px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      padding: 24px;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(130deg, rgba(14, 165, 162, 0.18), rgba(15, 118, 110, 0.07));
+      z-index: -1;
+    }
+
+     .eyebrow {
+      display: inline-block;
+      border: 1px solid rgba(15, 118, 110, 0.3);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .hero h1 {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: clamp(22px, 3vw, 38px);
+      line-height: 1.1;
+      margin-top: 12px;
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 70ch;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .hero-meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      background: var(--surface-strong);
+      color: var(--ink);
+    }
+
+    .badge.live::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.6);
+      animation: livePulse 1.8s infinite;
+    }
+
+    .theme-switch {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.62);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4px 8px 4px 6px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .theme-switch:hover {
+      border-color: rgba(45, 212, 191, 0.75);
+      transform: translateY(-1px);
+    }
+
+    .switch-track {
+      width: 68px;
+      height: 30px;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: linear-gradient(180deg, #8fd3ff, #b8e0ff);
+      transition: background 0.35s ease;
+    }
+
+    .switch-clouds,
+    .switch-stars {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+      pointer-events: none;
+    }
+
+    .switch-clouds {
+      opacity: 1;
+      transform: translateX(0);
+      background:
+        radial-gradient(circle at 22% 72%, rgba(255, 255, 255, 0.92) 0 20%, transparent 21%),
+        radial-gradient(circle at 38% 74%, rgba(255, 255, 255, 0.95) 0 24%, transparent 25%),
+        radial-gradient(circle at 56% 73%, rgba(255, 255, 255, 0.92) 0 19%, transparent 20%),
+        radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.88) 0 15%, transparent 16%);
+    }
+
+    .switch-stars {
+      opacity: 0;
+      transform: translateX(8px);
+      background:
+        radial-gradient(circle at 18% 30%, rgba(241, 245, 249, 0.9) 0 1px, transparent 2px),
+        radial-gradient(circle at 32% 52%, rgba(241, 245, 249, 0.86) 0 1px, transparent 2px),
+        radial-gradient(circle at 51% 28%, rgba(241, 245, 249, 0.9) 0 1px, transparent 2px),
+        radial-gradient(circle at 72% 35%, rgba(241, 245, 249, 0.82) 0 1px, transparent 2px),
+        radial-gradient(circle at 82% 56%, rgba(241, 245, 249, 0.84) 0 1px, transparent 2px);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffd089, #ffae52);
+      box-shadow: 0 2px 8px rgba(30, 41, 59, 0.25);
+      transition: transform 0.35s ease, background 0.35s ease;
+      z-index: 2;
+    }
+
+    body.theme-dark .theme-switch {
+      background: rgba(16, 26, 36, 0.65);
+    }
+
+    body.theme-dark .switch-track {
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+    }
+
+    body.theme-dark .switch-clouds {
+      opacity: 0;
+      transform: translateX(-10px);
+    }
+
+    body.theme-dark .switch-stars {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    body.theme-dark .switch-thumb {
+      transform: translateX(38px);
+      background: linear-gradient(180deg, #e2e8f0, #94a3b8);
+    }
+
+    .switch-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .hero-right {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .hero-right h2 {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
+    .hero-point {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      border-bottom: 1px dashed rgba(15, 29, 42, 0.14);
+      padding-bottom: 8px;
+    }
+
+    .hero-point:last-child {
+      border: none;
+      padding-bottom: 0;
+    }
+
+    .hero-point span:first-child {
+      color: var(--muted);
+    }
+
+    .hero-point span:last-child {
+      font-weight: 700;
+    }
+
+    .workspace-shell {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      align-items: start;
+      gap: 12px;
+    }
+
+    .side-tabs {
+      padding: 14px;
+      position: sticky;
+      top: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .tabs-head {
+      display: grid;
+      gap: 3px;
+    }
+
+    .tabs-head h2 {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .tabs-head p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tab-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 10px 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.2s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: rgba(14, 165, 162, 0.5);
+      background: rgba(14, 165, 162, 0.08);
+    }
+
+    .tab-btn.active {
+      border-color: rgba(15, 118, 110, 0.7);
+      background: linear-gradient(120deg, rgba(14, 165, 162, 0.18), rgba(14, 165, 162, 0.08));
+      box-shadow: inset 0 0 0 1px rgba(15, 118, 110, 0.14);
+    }
+
+    .tab-btn strong {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tab-btn span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .side-stats {
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      display: grid;
+      gap: 7px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-row strong {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .view-host {
+      display: grid;
+    }
+
+    .view-panel {
+      display: none;
+      gap: 12px;
+    }
+
+    .view-panel.active {
+      display: grid;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .kpi {
+      padding: 16px;
+      display: grid;
+      gap: 6px;
+      border-left: 4px solid var(--accent);
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .kpi:nth-child(2) { border-left-color: #0284c7; }
+    .kpi:nth-child(3) { border-left-color: #b45309; }
+    .kpi:nth-child(4) { border-left-color: #7c3aed; }
+
+    .kpi-label {
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .kpi-value {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: clamp(25px, 2.7vw, 34px);
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .trend-chip {
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      display: grid;
+      gap: 5px;
+    }
+
+    body.theme-dark .trend-chip {
+      background: rgba(23, 36, 49, 0.8);
+    }
+
+    .trend-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .trend-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .delta {
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .delta.up {
+      color: #166534;
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .delta.down {
+      color: #991b1b;
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.24);
+    }
+
+    .delta.flat {
+      color: #334155;
+      background: rgba(148, 163, 184, 0.2);
+      border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    body.theme-dark .delta.flat {
+      color: #cbd5e1;
+    }
+
+    .mini-charts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-chart-card {
+      display: grid;
+      align-content: start;
+    }
+
+    .mini-chart-wrap {
+      padding: 12px 16px 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .mini-bars {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mini-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) 26px;
+      gap: 8px;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mini-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+      min-width: 4px;
+    }
+
+    .mini-count {
+      text-align: right;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    .mini-summary {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .spark-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+      min-height: 94px;
+    }
+
+    .spark-col {
+      display: grid;
+      gap: 4px;
+      justify-items: center;
+      align-items: end;
+    }
+
+    .spark-bar {
+      width: 100%;
+      max-width: 24px;
+      border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, rgba(45, 212, 191, 0.95), rgba(14, 116, 144, 0.95));
+      min-height: 8px;
+      transition: height 0.3s ease;
+    }
+
+    .spark-day {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .spark-value {
+      font-size: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .content-grid,
+    .insight-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 16px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-grid {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .status-card {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .status-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .status-top strong {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0ea5a2, #0f766e);
+      transform-origin: left;
+      animation: growBar 0.7s ease;
+    }
+
+    .agents-grid {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .agent-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .agent-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .agent-name {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .agent-role {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot.running {
+      background: var(--success);
+      box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+      animation: livePulse 1.8s infinite;
+    }
+
+    .dot.idle { background: var(--warning); }
+    .dot.offline { background: var(--danger); }
+
+    .agent-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .project-list {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .project-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .project-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .project-count {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .task-wrap {
+      overflow: auto;
+      padding: 0 0 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 12px;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.55);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(15, 29, 42, 0.09);
+      vertical-align: top;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.35;
+      margin-bottom: 3px;
+    }
+
+    .task-desc {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+      max-width: 520px;
+    }
+
+    .filters-wrap {
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.45);
+      display: grid;
+      gap: 10px;
+      padding: 10px 16px 12px;
+    }
+
+    body.theme-dark .filters-wrap {
+      background: rgba(19, 30, 42, 0.62);
+    }
+
+    .filters-bar,
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .filter-field {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .filter-field span {
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .filter-field select,
+    .filter-field input,
+    .preset-action,
+    .mode-toggle {
+      width: 100%;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    body.theme-dark .filter-field select,
+    body.theme-dark .filter-field input,
+    body.theme-dark .preset-action,
+    body.theme-dark .mode-toggle {
+      background: rgba(20, 31, 43, 0.95);
+    }
+
+    .filter-field select:focus,
+    .filter-field input:focus {
+      border-color: rgba(14, 165, 162, 0.6);
+      box-shadow: 0 0 0 3px rgba(14, 165, 162, 0.14);
+    }
+
+    .preset-action,
+    .mode-toggle {
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-action:hover,
+    .mode-toggle:hover {
+      border-color: rgba(14, 165, 162, 0.55);
+      background: rgba(14, 165, 162, 0.12);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .chip.status-backlog { background: rgba(100, 116, 139, 0.16); border-color: rgba(100, 116, 139, 0.2); color: #334155; }
+    .chip.status-next { background: rgba(2, 132, 199, 0.14); border-color: rgba(2, 132, 199, 0.2); color: #075985; }
+    .chip.status-in-progress { background: rgba(202, 138, 4, 0.16); border-color: rgba(202, 138, 4, 0.22); color: #854d0e; }
+    .chip.status-testing { background: rgba(124, 58, 237, 0.14); border-color: rgba(124, 58, 237, 0.2); color: #5b21b6; }
+    .chip.status-done { background: rgba(22, 163, 74, 0.14); border-color: rgba(22, 163, 74, 0.2); color: #166534; }
+    .chip.status-system { background: rgba(15, 118, 110, 0.14); border-color: rgba(15, 118, 110, 0.22); color: #115e59; }
+    .chip.status-task { background: rgba(3, 105, 161, 0.14); border-color: rgba(3, 105, 161, 0.22); color: #0c4a6e; }
+
+    .chip.priority-high,
+    .chip.priority-critical { background: rgba(220, 38, 38, 0.14); border-color: rgba(220, 38, 38, 0.2); color: #991b1b; }
+    .chip.priority-medium { background: rgba(202, 138, 4, 0.14); border-color: rgba(202, 138, 4, 0.22); color: #92400e; }
+    .chip.priority-low { background: rgba(14, 165, 162, 0.14); border-color: rgba(14, 165, 162, 0.2); color: #115e59; }
+
+    .feed-list {
+      max-height: 560px;
+      overflow: auto;
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .feed-item {
+      display: grid;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.84);
+      padding: 10px;
+    }
+
+    .feed-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .feed-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .feed-time {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .aging-item,
+    .workload-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px;
+      display: grid;
+      gap: 7px;
+    }
+
+    body.theme-dark .aging-item,
+    body.theme-dark .workload-item {
+      background: rgba(24, 39, 53, 0.82);
+    }
+
+    .aging-top,
+    .workload-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .aging-sub,
+    .workload-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .workload-score {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .workload-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .workload-tag.overloaded {
+      color: #991b1b;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.24);
+    }
+
+    .workload-tag.balanced {
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.24);
+    }
+
+    .workload-tag.underused {
+      color: #1e3a8a;
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.24);
+    }
+
+    .drill-target {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .drill-target:hover {
+      border-color: rgba(14, 165, 162, 0.55);
+      box-shadow: 0 0 0 1px rgba(14, 165, 162, 0.2) inset;
+    }
+
+    .export-btn {
+      min-width: 132px;
+      width: auto;
+      padding: 0 14px;
+    }
+
+    .fleet-ribbon {
+      display: grid;
+      grid-template-columns: auto auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .fleet-overall-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fleet-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .fleet-overall {
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .fleet-overall.healthy {
+      color: #166534;
+      background: rgba(22, 163, 74, 0.16);
+      border-color: rgba(22, 163, 74, 0.3);
+    }
+
+    .fleet-overall.degraded {
+      color: #92400e;
+      background: rgba(202, 138, 4, 0.18);
+      border-color: rgba(202, 138, 4, 0.34);
+    }
+
+    .fleet-overall.incident {
+      color: #991b1b;
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(220, 38, 38, 0.34);
+    }
+
+    .fleet-counts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .fleet-counts strong {
+      color: var(--ink);
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      margin-right: 4px;
+    }
+
+    .fleet-subline {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .manager-grid {
+      padding: 14px 16px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .manager-stat,
+    .manager-action,
+    .risk-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .manager-stat span,
+    .risk-item span,
+    .manager-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .manager-stat strong,
+    .risk-item strong {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .manager-action {
+      grid-column: 1 / -1;
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    .manager-action p {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .risk-grid {
+      padding: 14px 16px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .risk-pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .risk-pill.low {
+      color: #166534;
+      background: rgba(22, 163, 74, 0.16);
+      border-color: rgba(22, 163, 74, 0.3);
+    }
+
+    .risk-pill.medium {
+      color: #92400e;
+      background: rgba(202, 138, 4, 0.18);
+      border-color: rgba(202, 138, 4, 0.34);
+    }
+
+    .risk-pill.high {
+      color: #991b1b;
+      background: rgba(220, 38, 38, 0.18);
+      border-color: rgba(220, 38, 38, 0.34);
+    }
+
+    .heatmap-wrap {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 9px;
+      overflow-x: auto;
+    }
+
+    .heatmap-row {
+      display: grid;
+      grid-template-columns: 120px repeat(6, 22px);
+      gap: 8px;
+      align-items: center;
+      min-width: 320px;
+    }
+
+    .heatmap-agent {
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .heat-cell {
+      width: 22px;
+      height: 16px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .heat-cell.healthy {
+      background: rgba(22, 163, 74, 0.58);
+      border-color: rgba(22, 163, 74, 0.68);
+    }
+
+    .heat-cell.stale {
+      background: rgba(202, 138, 4, 0.58);
+      border-color: rgba(202, 138, 4, 0.68);
+    }
+
+    .heat-cell.offline {
+      background: rgba(220, 38, 38, 0.58);
+      border-color: rgba(220, 38, 38, 0.68);
+    }
+
+    .dependency-list {
+      padding: 14px 16px 16px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .dependency-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .dependency-main {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dep-task {
+      font-weight: 700;
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 13px;
+    }
+
+    .dep-arrow {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .dep-state {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-radius: 999px;
+      padding: 2px 7px;
+      border: 1px solid transparent;
+    }
+
+    .dep-state.blocked {
+      color: #991b1b;
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .dep-state.clear {
+      color: #166534;
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .drawer-actions {
+      gap: 10px;
+    }
+
+    .drawer-field {
+      display: grid;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    .drawer-field select,
+    .drawer-field textarea {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .drawer-field textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .drawer-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 90;
+      display: grid;
+      gap: 8px;
+      width: min(360px, 88vw);
+      pointer-events: none;
+    }
+
+    .toast {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-strong);
+      box-shadow: var(--shadow);
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--ink);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.warn {
+      border-color: rgba(202, 138, 4, 0.42);
+      background: rgba(254, 243, 199, 0.96);
+    }
+
+    .toast.error {
+      border-color: rgba(220, 38, 38, 0.42);
+      background: rgba(254, 226, 226, 0.97);
+    }
+
+    .toast.success {
+      border-color: rgba(22, 163, 74, 0.42);
+      background: rgba(220, 252, 231, 0.97);
+    }
+
+    body.theme-dark .manager-stat,
+    body.theme-dark .manager-action,
+    body.theme-dark .risk-item,
+    body.theme-dark .dependency-item,
+    body.theme-dark .drawer-field select,
+    body.theme-dark .drawer-field textarea,
+    body.theme-dark .toast {
+      background: rgba(22, 35, 49, 0.93);
+      border-color: rgba(125, 149, 173, 0.34);
+      color: #e8eff7;
+    }
+
+    body.theme-dark .fleet-subline,
+    body.theme-dark .fleet-counts,
+    body.theme-dark .manager-stat span,
+    body.theme-dark .risk-item span,
+    body.theme-dark .manager-label,
+    body.theme-dark .dep-arrow {
+      color: #b7cadd;
+    }
+
+    body.theme-dark .toast.warn {
+      background: rgba(133, 77, 14, 0.35);
+    }
+
+    body.theme-dark .toast.error {
+      background: rgba(127, 29, 29, 0.42);
+    }
+
+    body.theme-dark .toast.success {
+      background: rgba(20, 83, 45, 0.4);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 60;
+    }
+
+    .drawer {
+      position: fixed;
+      right: 0;
+      top: 0;
+      height: 100vh;
+      width: min(460px, 94vw);
+      background: var(--surface-strong);
+      border-left: 1px solid var(--line);
+      box-shadow: -18px 0 38px rgba(2, 8, 16, 0.35);
+      transform: translateX(102%);
+      transition: transform 0.28s ease;
+      z-index: 70;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .drawer-head h3 {
+      font-family: "Space Grotesk", "Segoe UI", sans-serif;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-close {
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--ink);
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      overflow: auto;
+      padding: 12px 16px 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .drawer-section {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.74);
+      overflow: hidden;
+    }
+
+    body.theme-dark .drawer-section {
+      background: rgba(24, 39, 53, 0.7);
+    }
+
+    .drawer-section h4 {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .drawer-content {
+      padding: 10px 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .drawer-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.62);
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    body.theme-dark .drawer-item {
+      background: rgba(18, 30, 42, 0.72);
+    }
+
+    .drawer-muted {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .empty {
+      margin: 14px 16px 16px;
+      border-radius: 12px;
+      border: 1px dashed var(--line);
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(15, 29, 42, 0.7);
+      margin-top: 2px;
+    }
+
+    /* Dark contrast boost */
+    body.theme-dark {
+      color-scheme: dark;
+    }
+
+    body.theme-dark .panel {
+      background: rgba(16, 27, 39, 0.94);
+      border-color: rgba(125, 149, 173, 0.34);
+      box-shadow: 0 26px 52px rgba(1, 9, 17, 0.72);
+    }
+
+    body.theme-dark .hero::after {
+      background: linear-gradient(130deg, rgba(45, 212, 191, 0.22), rgba(15, 118, 110, 0.11));
+    }
+
+    body.theme-dark .hero-right,
+    body.theme-dark .tab-btn,
+    body.theme-dark .kpi,
+    body.theme-dark .status-card,
+    body.theme-dark .agent-card,
+    body.theme-dark .feed-item,
+    body.theme-dark .aging-item,
+    body.theme-dark .workload-item,
+    body.theme-dark .drawer-section,
+    body.theme-dark .drawer-item,
+    body.theme-dark .trend-chip,
+    body.theme-dark thead th,
+    body.theme-dark .filters-wrap {
+      background: rgba(22, 35, 49, 0.92);
+      border-color: rgba(125, 149, 173, 0.34);
+    }
+
+    body.theme-dark .tab-btn:hover,
+    body.theme-dark .tab-btn.active {
+      background: linear-gradient(120deg, rgba(45, 212, 191, 0.26), rgba(45, 212, 191, 0.1));
+      border-color: rgba(94, 234, 212, 0.72);
+    }
+
+    body.theme-dark .hero p,
+    body.theme-dark .hero-meta,
+    body.theme-dark .hero-point span:first-child,
+    body.theme-dark .tab-btn span,
+    body.theme-dark .kpi-sub,
+    body.theme-dark .section-note,
+    body.theme-dark .agent-role,
+    body.theme-dark .agent-meta,
+    body.theme-dark .task-desc,
+    body.theme-dark .drawer-muted,
+    body.theme-dark .footer-note {
+      color: #b7cadd;
+    }
+
+    body.theme-dark .hero-point {
+      border-bottom-color: rgba(183, 202, 221, 0.26);
+    }
+
+    body.theme-dark .filter-field select,
+    body.theme-dark .filter-field input,
+    body.theme-dark .preset-action,
+    body.theme-dark .mode-toggle,
+    body.theme-dark .drawer-close,
+    body.theme-dark .theme-switch {
+      background: rgba(17, 29, 41, 0.96);
+      border-color: rgba(125, 149, 173, 0.36);
+      color: #e8eff7;
+    }
+
+    body.theme-dark .preset-action:hover,
+    body.theme-dark .mode-toggle:hover {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: rgba(94, 234, 212, 0.62);
+    }
+
+    body.theme-dark tbody td {
+      border-bottom-color: rgba(125, 149, 173, 0.2);
+    }
+
+    body.theme-dark .progress-track,
+    body.theme-dark .mini-track {
+      background: rgba(125, 149, 173, 0.24);
+    }
+
+    body.theme-dark .delta.up {
+      color: #86efac;
+      background: rgba(22, 163, 74, 0.22);
+      border-color: rgba(74, 222, 128, 0.42);
+    }
+
+    body.theme-dark .delta.down {
+      color: #fecaca;
+      background: rgba(220, 38, 38, 0.24);
+      border-color: rgba(248, 113, 113, 0.44);
+    }
+
+    body.theme-dark .delta.flat {
+      color: #dbe7f3;
+      background: rgba(148, 163, 184, 0.24);
+      border-color: rgba(148, 163, 184, 0.42);
+    }
+
+    body.theme-dark .chip.status-backlog { color: #dbeafe; border-color: rgba(148, 163, 184, 0.42); }
+    body.theme-dark .chip.status-next { color: #bfdbfe; border-color: rgba(56, 189, 248, 0.44); }
+    body.theme-dark .chip.status-in-progress { color: #fde68a; border-color: rgba(250, 204, 21, 0.44); }
+    body.theme-dark .chip.status-testing { color: #ddd6fe; border-color: rgba(167, 139, 250, 0.44); }
+    body.theme-dark .chip.status-done { color: #bbf7d0; border-color: rgba(74, 222, 128, 0.44); }
+    body.theme-dark .chip.status-system,
+    body.theme-dark .chip.status-task { color: #99f6e4; border-color: rgba(45, 212, 191, 0.44); }
+
+    body.theme-dark .chip.priority-high,
+    body.theme-dark .chip.priority-critical { color: #fecaca; border-color: rgba(248, 113, 113, 0.42); }
+    body.theme-dark .chip.priority-medium { color: #fde68a; border-color: rgba(250, 204, 21, 0.42); }
+    body.theme-dark .chip.priority-low { color: #99f6e4; border-color: rgba(45, 212, 191, 0.42); }
+
+    body.theme-dark .workload-tag.overloaded {
+      color: #fecaca;
+      background: rgba(220, 38, 38, 0.22);
+      border-color: rgba(248, 113, 113, 0.44);
+    }
+
+    body.theme-dark .workload-tag.balanced {
+      color: #bbf7d0;
+      background: rgba(22, 163, 74, 0.2);
+      border-color: rgba(74, 222, 128, 0.42);
+    }
+
+    body.theme-dark .workload-tag.underused {
+      color: #bfdbfe;
+      background: rgba(37, 99, 235, 0.2);
+      border-color: rgba(96, 165, 250, 0.42);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: riseIn 0.45s ease forwards;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes riseIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes livePulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(22, 163, 74, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+      }
+    }
+
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    @media (max-width: 1100px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .side-tabs {
+        position: static;
+      }
+
+      .tab-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .kpi-grid,
+      .trend-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .mini-charts {
+        grid-template-columns: 1fr;
+      }
+
+      .content-grid,
+      .insight-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .shell {
+        width: min(1300px, 96vw);
+        margin: 14px auto;
+      }
+
+      .hero {
+        padding: 18px;
+      }
+
+      .theme-switch {
+        margin-left: 0;
+      }
+
+      .mini-row {
+        grid-template-columns: 72px minmax(0, 1fr) 24px;
+      }
+
+      .tab-list {
+        display: flex;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .tab-btn {
+        min-width: 160px;
+      }
+
+      .kpi-grid,
+      .trend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .filters-bar,
+      .preset-row {
+        grid-template-columns: 1fr;
+      }
+
+      .preset-action,
+      .mode-toggle {
+        width: 100%;
+      }
+
+      thead th:nth-child(4),
+      tbody td:nth-child(4),
+      thead th:nth-child(5),
+      tbody td:nth-child(5) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="panel hero reveal" style="--delay:0.03s;">
+      <div>
+        <span class="eyebrow">OpenClaw Mission Control</span>
+        <h1>Autonomous Fleet Operations Dashboard</h1>
+        <p>Live command view for your task queue, agents, and activity feed. Clean tab navigation keeps the screen focused.</p>
+        <div class="hero-meta">
+          <span class="badge live" id="refreshState">Live</span>
+          <span>Last refresh: <strong id="lastUpdated">--</strong></span>
+          <span id="summaryLine">Waiting for first sync...</span>
+                    <button class="mode-toggle export-btn" id="exportSnapshot" type="button">Export Snapshot</button>
+          <button class="theme-switch" id="themeToggle" type="button" aria-label="Switch to dark theme">
+            <span class="switch-track" aria-hidden="true">
+              <span class="switch-clouds"></span>
+              <span class="switch-stars"></span>
+              <span class="switch-thumb"></span>
+            </span>
+            <span class="switch-label" id="themeLabel">Light</span>
+          </button>
+        </div>
+      </div>
+      <div class="hero-right">
+        <h2>Current Snapshot</h2>
+        <div class="hero-point"><span>Total tasks</span><span id="snapTotal">0</span></div>
+        <div class="hero-point"><span>Active agents</span><span id="snapAgents">0</span></div>
+        <div class="hero-point"><span>Pending high-priority</span><span id="snapHigh">0</span></div>
+        <div class="hero-point"><span>Latest feed event</span><span id="snapEvent">No updates</span></div>
+      </div>
+    </header>
+
+    <section class="panel fleet-ribbon reveal" style="--delay:0.05s;">
+      <div class="fleet-overall-wrap">
+        <span class="fleet-title">Fleet Health</span>
+        <span class="fleet-overall healthy" id="fleetOverall">All Healthy</span>
+      </div>
+      <div class="fleet-counts">
+        <span><strong id="fleetHealthyCount">0</strong> healthy</span>
+        <span><strong id="fleetStaleCount">0</strong> stale</span>
+        <span><strong id="fleetOfflineCount">0</strong> offline</span>
+      </div>
+      <p class="fleet-subline" id="fleetSubline">Waiting for first health check...</p>
+    </section>
+
+    <div class="workspace-shell">
+      <aside class="panel side-tabs reveal" style="--delay:0.08s;">
+        <div class="tabs-head">
+          <h2>Dashboard Views</h2>
+          <p>Switch tabs to reduce noise.</p>
+        </div>
+
+        <nav class="tab-list" role="tablist" aria-label="Dashboard sections">
+          <button class="tab-btn active" data-tab-target="overview" role="tab" aria-selected="true" type="button">
+            <strong>Overview</strong>
+            <span>KPIs + workflow</span>
+          </button>
+          <button class="tab-btn" data-tab-target="tasks" role="tab" aria-selected="false" type="button">
+            <strong>Tasks</strong>
+            <span>Queue table</span>
+          </button>
+          <button class="tab-btn" data-tab-target="agents" role="tab" aria-selected="false" type="button">
+            <strong>Agents</strong>
+            <span>Fleet health</span>
+          </button>
+          <button class="tab-btn" data-tab-target="feed" role="tab" aria-selected="false" type="button">
+            <strong>Feed</strong>
+            <span>Recent activity</span>
+          </button>
+        </nav>
+
+        <div class="side-stats">
+          <div class="stat-row"><span>Total</span><strong id="navTotalTasks">0</strong></div>
+          <div class="stat-row"><span>Running</span><strong id="navRunningAgents">0</strong></div>
+          <div class="stat-row"><span>Events</span><strong id="navFeedEvents">0</strong></div>
+        </div>
+      </aside>
+
+      <main class="view-host reveal" style="--delay:0.12s;">
+        <section class="view-panel active" data-tab-section="overview" aria-hidden="false">
+          <section class="kpi-grid">
+            <article class="panel kpi">
+              <p class="kpi-label">Task Volume</p>
+              <h3 class="kpi-value" id="kpiTotalTasks">0</h3>
+              <p class="kpi-sub" id="kpiTotalSub">Total queued and active tasks</p>
+            </article>
+            <article class="panel kpi">
+              <p class="kpi-label">Running Agents</p>
+              <h3 class="kpi-value" id="kpiRunningAgents">0</h3>
+              <p class="kpi-sub" id="kpiAgentsSub">Agent heartbeat overview</p>
+            </article>
+            <article class="panel kpi">
+              <p class="kpi-label">Execution</p>
+              <h3 class="kpi-value" id="kpiExecution">0%</h3>
+              <p class="kpi-sub" id="kpiExecutionSub">In progress + done tasks</p>
+            </article>
+            <article class="panel kpi">
+              <p class="kpi-label">Feed Velocity</p>
+              <h3 class="kpi-value" id="kpiFeed">0</h3>
+              <p class="kpi-sub" id="kpiFeedSub">Events in last 24 hours</p>
+            </article>
+</section>
+
+          <section class="trend-grid">
+            <article class="trend-chip">
+              <p class="trend-title">Completed Tasks Trend</p>
+              <div class="trend-row"><span>vs yesterday</span><span class="delta flat" id="trendDoneDay">0%</span></div>
+              <div class="trend-row"><span>vs last 7d</span><span class="delta flat" id="trendDoneWeek">0%</span></div>
+            </article>
+            <article class="trend-chip">
+              <p class="trend-title">Feed Trend</p>
+              <div class="trend-row"><span>vs yesterday</span><span class="delta flat" id="trendFeedDay">0%</span></div>
+              <div class="trend-row"><span>vs last 7d</span><span class="delta flat" id="trendFeedWeek">0%</span></div>
+            </article>
+            <article class="trend-chip">
+              <p class="trend-title">Active Agents Trend</p>
+              <div class="trend-row"><span>vs yesterday</span><span class="delta flat" id="trendAgentsDay">0%</span></div>
+              <div class="trend-row"><span>vs last 7d</span><span class="delta flat" id="trendAgentsWeek">0%</span></div>
+            </article>
+          </section>
+
+          <section class="ops-grid">
+            <article class="panel">
+              <div class="section-head">
+                <h2>Manager Command Center</h2>
+                <span class="section-note" id="mgrLastActionAt">No action yet</span>
+              </div>
+              <div class="manager-grid" id="managerCenter">
+                <article class="manager-stat"><span>Routed Tasks</span><strong id="mgrRouted">0</strong></article>
+                <article class="manager-stat"><span>Blocked Tasks</span><strong id="mgrBlocked">0</strong></article>
+                <article class="manager-stat"><span>Reassigned</span><strong id="mgrReassigned">0</strong></article>
+                <article class="manager-action"><span class="manager-label">Last orchestration action</span><p id="mgrLastAction">No orchestration event yet.</p></article>
+              </div>
+            </article>
+            <article class="panel">
+              <div class="section-head">
+                <h2>Queue Risk Predictor</h2>
+                <span class="risk-pill low" id="riskLabel">Low Risk</span>
+              </div>
+              <div class="risk-grid">
+                <article class="risk-item"><span>Backlog ETA</span><strong id="riskEta">--</strong></article>
+                <article class="risk-item"><span>Intake (24h)</span><strong id="riskIntake">0</strong></article>
+                <article class="risk-item"><span>Completion (24h)</span><strong id="riskCompletion">0</strong></article>
+                <article class="risk-item"><span>Overdue</span><strong id="riskOverdue">0</strong></article>
+              </div>
+              <p class="section-note" id="riskSubline">Need more activity data for prediction.</p>
+            </article>
+          </section>
+
+          <section class="mini-charts">
+            <article class="panel mini-chart-card">
+              <div class="section-head">
+                <h2>Task Status Mix</h2>
+                <span class="section-note" id="statusMiniSummary">No data</span>
+              </div>
+              <div class="mini-chart-wrap">
+                <div class="mini-bars" id="statusMiniChart"></div>
+              </div>
+            </article>
+
+            <article class="panel mini-chart-card">
+              <div class="section-head">
+                <h2>Feed Activity (7d)</h2>
+                <span class="section-note" id="feedMiniSummary">No activity</span>
+              </div>
+              <div class="mini-chart-wrap">
+                <div class="spark-bars" id="feedMiniChart"></div>
+              </div>
+            </article>
+          </section>
+
+<div class="content-grid">
+            <section class="panel">
+              <div class="section-head">
+                <h2>Workflow Status Board</h2>
+                <span class="section-note" id="workflowNote">0 states</span>
+              </div>
+              <div class="status-grid" id="statusColumns"></div>
+            </section>
+
+            <section class="panel">
+              <div class="section-head">
+                <h2>Project Distribution</h2>
+                <span class="section-note" id="projectsNote">0 projects</span>
+              </div>
+              <div class="project-list" id="projectList"></div>
+            </section>
+          </div>
+
+          <div class="insight-grid">
+            <section class="panel">
+              <div class="section-head">
+                <h2>SLA and Aging</h2>
+                <span class="section-note" id="slaNote">0 overdue</span>
+              </div>
+              <div class="aging-list" id="slaAging"></div>
+            </section>
+
+            <section class="panel">
+              <div class="section-head">
+                <h2>Agent Workload Balance</h2>
+                <span class="section-note" id="workloadNote">Balanced</span>
+              </div>
+              <div class="workload-list" id="agentWorkload"></div>
+            </section>
+          </div>
+
+          <div class="insight-grid">
+            <section class="panel">
+              <div class="section-head">
+                <h2>Heartbeat Heatmap</h2>
+                <span class="section-note" id="heartbeatNote">Waiting for heartbeat data</span>
+              </div>
+              <div class="heatmap-wrap" id="heartbeatGrid"></div>
+            </section>
+            <section class="panel">
+              <div class="section-head">
+                <h2>Task Dependency View</h2>
+                <span class="section-note" id="dependencyNote">No blockers</span>
+              </div>
+              <div class="dependency-list" id="dependencyList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel" data-tab-section="tasks" aria-hidden="true">
+          <section class="panel">
+            <div class="section-head">
+              <h2>Task Queue</h2>
+              <span class="section-note" id="tasksCountLabel">0 visible</span>
+            </div>
+<div class="filters-wrap">
+              <div class="preset-row">
+                <label class="filter-field">
+                  <span>Saved Preset</span>
+                  <select id="presetSelect">
+                    <option value="">No preset selected</option>
+                  </select>
+                </label>
+                <button class="preset-action" id="applyPreset" type="button">Apply Preset</button>
+                <button class="preset-action" id="savePreset" type="button">Save Current</button>
+                <button class="preset-action" id="deletePreset" type="button">Delete Preset</button>
+                <button class="preset-action" id="clearTaskFilters" type="button">Clear Filters</button>
+              </div>
+              <div class="filters-bar" id="taskFiltersBar">
+                <label class="filter-field">
+                  <span>Status</span>
+                  <select id="filterStatus">
+                    <option value="">All status</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>Priority</span>
+                  <select id="filterPriority">
+                    <option value="">All priority</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>Agent</span>
+                  <select id="filterAgent">
+                    <option value="">All agents</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>Project</span>
+                  <select id="filterProject">
+                    <option value="">All projects</option>
+                  </select>
+                </label>
+                <label class="filter-field">
+                  <span>Search</span>
+                  <input id="filterSearch" type="text" placeholder="Title / description">
+                </label>
+              </div>
+            </div>
+            <div class="task-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Task</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Project</th>
+                  </tr>
+                </thead>
+                <tbody id="taskRows"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view-panel" data-tab-section="agents" aria-hidden="true">
+          <section class="panel">
+            <div class="section-head">
+              <h2>Agent Fleet</h2>
+              <span class="section-note" id="agentsNote">0 online</span>
+            </div>
+            <div class="agents-grid" id="agentsGrid"></div>
+          </section>
+        </section>
+
+        <section class="view-panel" data-tab-section="feed" aria-hidden="true">
+          <section class="panel">
+<div class="section-head">
+              <h2>Recent Feed</h2>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="mode-toggle" id="incidentModeToggle" type="button">Incident mode: Off</button>
+                <span class="section-note" id="feedCountLabel">0 events</span>
+              </div>
+            </div>
+            <div class="feed-list" id="feedTimeline"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <p class="footer-note">Auto-refresh every 10 seconds from <code>/dashboard/data/tasks.json</code>, <code>/dashboard/data/agents.json</code>, and <code>/dashboard/data/feed.json</code>.</p>
+  </div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="detailDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">Details</h3>
+      <button class="drawer-close" id="drawerClose" type="button">Close</button>
+    </div>
+    <div class="drawer-body">
+      <section class="drawer-section">
+        <h4>Summary</h4>
+        <div class="drawer-content" id="drawerSummary"></div>
+      </section>
+      
+      <section class="drawer-section">
+        <h4>Quick Actions</h4>
+        <div class="drawer-content drawer-actions">
+          <p class="drawer-muted" id="quickActionHint">Open a task row to enable quick actions.</p>
+          <label class="drawer-field">
+            <span>Reassign Agent</span>
+            <select id="qaAssign"></select>
+          </label>
+          <label class="drawer-field">
+            <span>Priority</span>
+            <select id="qaPriority">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label class="drawer-field">
+            <span>Note</span>
+            <textarea id="qaNote" rows="3" placeholder="Add a note for this task"></textarea>
+          </label>
+          <div class="drawer-buttons">
+            <button class="preset-action" id="qaSave" type="button">Save Changes</button>
+            <button class="preset-action" id="qaMarkDone" type="button">Mark Done</button>
+          </div>
+        </div>
+      </section>
+<section class="drawer-section">
+        <h4>History</h4>
+        <div class="drawer-content" id="drawerHistory"></div>
+      </section>
+      <section class="drawer-section">
+        <h4>Related</h4>
+        <div class="drawer-content" id="drawerRelated"></div>
+      </section>
+    </div>
+  </aside>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

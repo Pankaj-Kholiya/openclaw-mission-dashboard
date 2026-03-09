@@ -1,0 +1,32 @@
+{
+  "agents": [
+    {
+      "id": "agent-manager",
+      "name": "Agent M",
+      "role": "Manager",
+      "status": "running",
+      "heartbeat": 300
+    },
+    {
+      "id": "agent-seo",
+      "name": "Agent SEO",
+      "role": "Content Generation",
+      "status": "running",
+      "heartbeat": 600
+    },
+    {
+      "id": "agent-dev",
+      "name": "Agent Dev",
+      "role": "Publishing & Engagement",
+      "status": "running",
+      "heartbeat": 600
+    },
+    {
+      "id": "agent-trend",
+      "name": "Agent Trend",
+      "role": "Trend Scanning",
+      "status": "running",
+      "heartbeat": 900
+    }
+  ]
+}

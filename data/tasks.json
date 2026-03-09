@@ -1,0 +1,119 @@
+[
+  {
+    "id": "li_gen_001",
+    "title": "Generate LinkedIn Post 1 - SEO Topic",
+    "description": "Create post with hook, insight, takeaway, question, hashtags. Topic: SEO",
+    "assignedTo": "agent-seo",
+    "status": "backlog",
+    "priority": "high",
+    "project": "LinkedIn Content"
+  },
+  {
+    "id": "li_gen_002",
+    "title": "Generate LinkedIn Post 2 - AEO Topic",
+    "description": "Create post with hook, insight, takeaway, question, hashtags. Topic: Answer Engine Optimization",
+    "assignedTo": "agent-seo",
+    "status": "backlog",
+    "priority": "high",
+    "project": "LinkedIn Content"
+  },
+  {
+    "id": "li_gen_003",
+    "title": "Generate LinkedIn Post 3 - AI/LLM Topic",
+    "description": "Create post with hook, insight, takeaway, question, hashtags. Topic: AI search, LLM developments",
+    "assignedTo": "agent-seo",
+    "status": "backlog",
+    "priority": "high",
+    "project": "LinkedIn Content"
+  },
+  {
+    "id": "li_gen_004",
+    "title": "Generate LinkedIn Post 4 - GEO Topic",
+    "description": "Create post with hook, insight, takeaway, question, hashtags. Topic: Generative Engine Optimization",
+    "assignedTo": "agent-seo",
+    "status": "backlog",
+    "priority": "high",
+    "project": "LinkedIn Content"
+  },
+  {
+    "id": "li_gen_005",
+    "title": "Generate LinkedIn Post 5 - Industry News",
+    "description": "Create post with hook, insight, takeaway, question, hashtags. Topic: Google search changes, AI marketing tools",
+    "assignedTo": "agent-seo",
+    "status": "backlog",
+    "priority": "high",
+    "project": "LinkedIn Content"
+  },
+  {
+    "id": "li_engage_001",
+    "title": "Engage with External Post 1",
+    "description": "Find 1 relevant post (SEO/AI/marketing) and leave thoughtful comment",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Engagement"
+  },
+  {
+    "id": "li_engage_002",
+    "title": "Engage with External Post 2",
+    "description": "Find 1 relevant post (SEO/AI/marketing) and leave thoughtful comment",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Engagement"
+  },
+  {
+    "id": "li_engage_003",
+    "title": "Engage with External Post 3",
+    "description": "Find 1 relevant post (SEO/AI/marketing) and leave thoughtful comment",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Engagement"
+  },
+  {
+    "id": "li_engage_004",
+    "title": "Engage with External Post 4",
+    "description": "Find 1 relevant post (SEO/AI/marketing) and leave thoughtful comment",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Engagement"
+  },
+  {
+    "id": "li_engage_005",
+    "title": "Engage with External Post 5",
+    "description": "Find 1 relevant post (SEO/AI/marketing) and leave thoughtful comment",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Engagement"
+  },
+  {
+    "id": "li_analytics_001",
+    "title": "Collect Daily Analytics",
+    "description": "Track impressions, likes, comments, reposts, profile visits for all posts",
+    "assignedTo": "agent-dev",
+    "status": "backlog",
+    "priority": "medium",
+    "project": "LinkedIn Analytics"
+  },
+  {
+    "id": "briefing_001",
+    "title": "Generate Morning Briefing",
+    "description": "Create summary of yesterday's posts, engagement numbers, best performing post, suggestions",
+    "assignedTo": "agent-m",
+    "status": "backlog",
+    "priority": "high",
+    "project": "Management"
+  },
+  {
+    "id": "trend_001",
+    "title": "Scan Trends - Daily",
+    "description": "Scan X, Reddit, HackerNews, Google AI Blog for trending AI/SEO topics",
+    "assignedTo": "agent-trend",
+    "status": "backlog",
+    "priority": "high",
+    "project": "Research"
+  }
+]
